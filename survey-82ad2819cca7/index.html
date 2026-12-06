@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Innovate Consumer Insights</title>
+<style>
+:root{--navy:#18305E;--yellow:#FFC709;--teal:#2CCCC4;--bg:#F5F7FA;--line:#E0E5EB;--grey:#5A6473}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Calibri,Arial,sans-serif;background:var(--bg);color:#111;font-size:16px}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:2px;color:var(--yellow);font-size:22px}
+header .t{font-size:15px;opacity:.9}
+main{max-width:820px;margin:18px auto 80px;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:14px}
+.sec{background:var(--navy);color:#fff;font-weight:700;border-radius:8px;padding:8px 14px;margin:22px 0 10px;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+.qb{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+.qb.miss{border-color:#d33;background:#fff6f6}
+.say{white-space:pre-line;background:#EEF3FA;border-left:5px solid var(--navy);border-radius:6px;padding:10px 14px;margin:0 0 10px;font-size:16px;line-height:1.5}
+.say b{color:var(--navy);font-size:11px;letter-spacing:1px;display:block}
+.q{font-weight:700;font-size:17px;line-height:1.4}
+.q i{font-style:normal;color:var(--teal);margin-right:8px}
+.note{font-size:13px;font-style:italic;color:var(--grey);margin:3px 0 6px}
+.opts{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.opts.scale{flex-direction:row;gap:14px}
+label.o{display:flex;align-items:center;gap:10px;padding:6px 4px;cursor:pointer;font-size:16px;border-radius:6px}
+label.o:hover{background:#F0F4FA}
+label.o input{width:18px;height:18px;accent-color:var(--navy)}
+input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;margin-top:6px}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+label.l{font-size:12px;font-weight:600;color:var(--grey);display:block}
+.stopbox{background:#FFF4D1;border:2px solid var(--yellow);border-radius:10px;padding:12px 16px;margin:10px 0;font-weight:600}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:8px;padding:12px 26px;font-size:16px;font-weight:700;cursor:pointer}
+.btn.p{background:var(--navy);color:#fff}.btn.s{background:#fff;border:2px solid var(--navy);color:var(--navy)}.btn.y{background:var(--yellow);color:#111}
+.flag{display:inline-block;background:var(--yellow);border-radius:6px;padding:3px 10px;margin:2px 6px 2px 0;font-weight:700;font-size:13px}
+.flag.n{background:var(--line);font-weight:600}
+.disp{display:inline-block;border-radius:6px;padding:3px 12px;font-weight:700;color:#fff;background:var(--navy)}
+.msg{font-size:14px;margin-top:8px}
+.foot{font-size:12px;color:var(--grey);text-align:center;margin-top:30px}
+.foot a{color:var(--navy);cursor:pointer;text-decoration:underline;margin:0 6px}
+.qb:not(.curq){opacity:.55}.qb.curq{border:2px solid var(--navy);box-shadow:0 2px 14px rgba(24,48,94,.18)}.qb:not(.curq) .nx{display:none}.nx{margin-top:10px}.k{background:#E0E5EB;border-radius:5px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#18305E}.lnk{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;margin-left:12px}
+.prog{position:sticky;top:0;background:var(--bg);padding:6px 0;font-size:13px;color:var(--grey);z-index:5}
+</style>
+</head>
+<body>
+<header><span class="logo">INNOVATE</span><span class="t">Consumer Insights: Vehicle Tracking and Motor Warranty</span></header>
+<main>
+ <div id="result"></div>
+ <div id="top" class="card">
+  <div class="row">
+      <div><label class="l">Client first name</label><input type="text" id="cn"></div>
+   <div><label class="l">Client surname</label><input type="text" id="sn"></div>
+   <div><label class="l">Number being called</label><input type="text" id="num"></div>
+  </div>
+ </div>
+ <div class="prog" id="prog"></div>
+ <div id="list"></div>
+ <div id="stop"></div>
+ <div id="bottom" class="card">
+  <label class="l">Notes for the sales agent (only saved if the customer opted in): who else to include, a price the customer mentioned</label>
+  <textarea id="notes"></textarea>
+  <div class="btns"><button class="btn p" id="sub">Submit</button><button class="btn s" id="subInc">Submit INCOMPLETE</button></div>
+  <div class="msg" id="smsg"></div>
+ </div>
+ <div class="foot" id="foot"></div>
+</main>
+
+<script>
+const MAKES={
+"Toyota":"Corolla,Corolla Cross,Corolla Quest,Hilux,Fortuner,Etios,Starlet,Rumion,Urban Cruiser,Land Cruiser,Land Cruiser Prado,Yaris,Yaris Cross,Avanza,Quantum,RAV4,Camry,Aygo,Agya,Hiace,Verso,Auris,Prius,Innova,Corolla Hatch",
+"Volkswagen":"Polo,Polo Vivo,Polo GTI,Golf,Golf GTI,Golf R,Tiguan,T-Cross,T-Roc,Taigo,Amarok,Caddy,Touareg,Passat,Jetta,Up,Kombi,Transporter,Touran,Arteon,ID.4",
+"Ford":"Ranger,Ranger Raptor,EcoSport,Figo,Fiesta,Focus,Everest,Kuga,Territory,Mustang,Puma,Transit,Bantam,Fusion,Escape",
+"Nissan":"Navara,NP200,NP300,Magnite,Qashqai,X-Trail,Micra,Almera,Juke,Note,Livina,Patrol,Terrano,Sentra,NV200,NV350",
+"Hyundai":"i10,Grand i10,i20,i30,Venue,Creta,Tucson,Elantra,Santa Fe,Atos,Accent,H-1,Staria,Kona,Bayon,Palisade",
+"Kia":"Picanto,Rio,Seltos,Sonet,Sportage,Sorento,Cerato,Carnival,Soul,K2700,Stonic,EV6",
+"Suzuki":"Swift,Dzire,Celerio,Baleno,Vitara Brezza,Ertiga,Jimny,S-Presso,Fronx,Grand Vitara,Vitara,Ignis,Alto,Eeco,XL6,Ciaz",
+"Renault":"Kwid,Triber,Kiger,Duster,Clio,Sandero,Captur,Megane,Koleos,Kangoo,Trafic",
+"Mazda":"Mazda2,Mazda3,Mazda6,CX-3,CX-5,CX-30,CX-60,BT-50,MX-5",
+"Honda":"Fit,Jazz,Civic,Amaze,Ballade,BR-V,HR-V,CR-V,Accord,WR-V",
+"Isuzu":"D-Max,KB,MU-X",
+"Mahindra":"Pik Up,Scorpio,XUV300,XUV700,Bolero,Thar,KUV100",
+"Haval":"H6,H6 GT,Jolion,H2,H9,Dargo",
+"GWM":"P-Series,Steed,Tank 300",
+"Chery":"Tiggo 4 Pro,Tiggo 7 Pro,Tiggo 8 Pro,Omoda C5,Jaecoo J7,QQ",
+"BMW":"1 Series,2 Series,3 Series,4 Series,5 Series,7 Series,X1,X2,X3,X4,X5,X6,X7,M2,M3,M4,M5,Z4,iX",
+"Mercedes-Benz":"A-Class,B-Class,C-Class,E-Class,S-Class,CLA,GLA,GLB,GLC,GLE,GLS,G-Class,Vito,Sprinter,V-Class,AMG GT",
+"Audi":"A1,A3,A4,A5,A6,A7,Q2,Q3,Q5,Q7,Q8,S3,S4,RS3,RS4,TT,e-tron",
+"Opel":"Corsa,Corsa Utility,Astra,Mokka,Crossland,Grandland,Combo",
+"Peugeot":"208,2008,3008,5008,Partner,Landtrek,Rifter",
+"Citroen":"C3,C3 Aircross,C4,C5 Aircross,Berlingo",
+"Jeep":"Renegade,Compass,Wrangler,Grand Cherokee,Gladiator",
+"Land Rover":"Defender,Discovery,Discovery Sport,Range Rover Evoque,Range Rover Sport,Range Rover Velar,Freelander",
+"Volvo":"XC40,XC60,XC90,S60,S90,V40",
+"Mini":"Cooper,Cooper S,Countryman,Clubman",
+"Fiat":"500,Panda,Tipo,Doblo,Fullback",
+"Datsun":"Go,Go+,Redi-Go",
+"Subaru":"Forester,Outback,Impreza,XV,Crosstrek,BRZ,WRX",
+"Mitsubishi":"Triton,Pajero,Pajero Sport,ASX,Outlander,Xpander,Colt,Eclipse Cross",
+"Lexus":"IS,ES,NX,RX,UX,LX",
+"Jaguar":"XE,XF,F-Pace,E-Pace,F-Type",
+"Porsche":"Cayenne,Macan,911,Panamera,718",
+"Tesla":"Model 3,Model Y,Model S,Model X",
+"BYD":"Atto 3,Dolphin,Seal,Tang,Shark",
+"JMC":"Vigus,Vigus Pro",
+"Tata":"Indica,Xenon,Nexon,Punch",
+"Chevrolet":"Spark,Sonic,Cruze,Aveo,Utility,Trailblazer,Captiva",
+"Hino":"300,500",
+"Other":"Other make or model (type it)"
+};
+const CARS=[];Object.keys(MAKES).forEach(m=>MAKES[m].split(",").forEach(x=>CARS.push(m==="Other"?x:m+" "+x)));
+const YEARS=[];for(let y=new Date().getFullYear()+1;y>=1990;y--)YEARS.push(String(y));YEARS.push("Older than 1990");
+const SUBURBS={
+"Gauteng":"Sandton, Johannesburg|Rosebank, Johannesburg|Bryanston, Sandton|Fourways, Johannesburg|Randburg, Johannesburg|Northcliff, Johannesburg|Roodepoort, Johannesburg|Florida, Roodepoort|Soweto, Johannesburg|Diepkloof, Soweto|Orlando, Soweto|Meadowlands, Soweto|Alexandra, Johannesburg|Midrand, Johannesburg|Centurion, Pretoria|Pretoria Central|Hatfield, Pretoria|Brooklyn, Pretoria|Waterkloof, Pretoria|Menlyn, Pretoria|Mamelodi, Pretoria|Soshanguve, Pretoria|Atteridgeville, Pretoria|Ga-Rankuwa, Pretoria|Mabopane, Pretoria|Hammanskraal, Pretoria|Akasia, Pretoria|Montana, Pretoria|Benoni|Boksburg|Brakpan|Germiston|Edenvale|Kempton Park|Tembisa, Kempton Park|Springs|Alberton|Katlehong, Germiston|Thokoza, Alberton|Vosloorus, Boksburg|Vereeniging|Vanderbijlpark|Sebokeng, Vanderbijlpark|Evaton, Vanderbijlpark|Meyerton|Randfontein|Krugersdorp|Kagiso, Krugersdorp|Westonaria|Carletonville|Bedfordview, Germiston|Linden, Randburg|Melville, Johannesburg|Parktown, Johannesburg|Braamfontein, Johannesburg|Johannesburg CBD|Lenasia, Johannesburg|Eldorado Park, Johannesburg|Ennerdale, Johannesburg|Ivory Park, Midrand|Diepsloot, Johannesburg|Kyalami, Midrand|Lonehill, Sandton|Paulshof, Sandton|Morningside, Sandton|Wynberg, Sandton|Edenvale|Bronkhorstspruit|Cullinan|Ekangala",
+"KwaZulu Natal":"Durban Central|Umhlanga, Durban|Ballito|La Lucia, Durban|Morningside, Durban|Berea, Durban|Musgrave, Durban|Glenwood, Durban|Westville, Durban|Pinetown|Hillcrest|Kloof|Gillitts|Chatsworth, Durban|Umlazi, Durban|KwaMashu, Durban|Inanda, Durban|Phoenix, Durban|Verulam|Tongaat|Amanzimtoti|Isipingo|Umbogintwini|Pietermaritzburg|Edendale, Pietermaritzburg|Newcastle|Ladysmith|Richards Bay|Empangeni|Ulundi|Vryheid|Port Shepstone|Margate|Scottburgh|Stanger (KwaDukuza)|Estcourt|Howick|Greytown|Eshowe|Pongola|Mtubatuba|Hluhluwe|Jozini|Ixopo|Kokstad|Harding",
+"Western Cape":"Cape Town CBD|Sea Point, Cape Town|Green Point, Cape Town|Camps Bay, Cape Town|Claremont, Cape Town|Newlands, Cape Town|Rondebosch, Cape Town|Constantia, Cape Town|Tokai, Cape Town|Bellville, Cape Town|Durbanville, Cape Town|Brackenfell, Cape Town|Kuils River, Cape Town|Parow, Cape Town|Goodwood, Cape Town|Milnerton, Cape Town|Table View, Cape Town|Blouberg, Cape Town|Century City, Cape Town|Mitchells Plain, Cape Town|Khayelitsha, Cape Town|Gugulethu, Cape Town|Athlone, Cape Town|Wynberg, Cape Town|Retreat, Cape Town|Strand|Somerset West|Gordons Bay|Stellenbosch|Paarl|Franschhoek|Wellington|Worcester|Hermanus|George|Mossel Bay|Knysna|Plettenberg Bay|Oudtshoorn|Beaufort West|Malmesbury|Saldanha|Vredenburg|Swellendam|Caledon",
+"Eastern Cape":"Gqeberha (Port Elizabeth)|Walmer, Gqeberha|Summerstrand, Gqeberha|Newton Park, Gqeberha|Motherwell, Gqeberha|KwaZakhele, Gqeberha|Uitenhage (Kariega)|East London|Nahoon, East London|Mdantsane, East London|Gonubie, East London|Mthatha|Queenstown (Komani)|Grahamstown (Makhanda)|King William's Town (Qonce)|Bhisho|Jeffreys Bay|Port Alfred|Cradock|Graaff-Reinet|Aliwal North|Butterworth|Lusikisiki|Port St Johns|Stutterheim|Humansdorp|Despatch",
+"Northern Cape":"Kimberley|Galeshewe, Kimberley|Upington|Kuruman|Springbok|De Aar|Postmasburg|Kathu|Sishen|Calvinia|Colesberg|Prieska|Hartswater|Sutherland|Fraserburg",
+"North West":"Rustenburg|Mahikeng|Mmabatho, Mahikeng|Klerksdorp|Potchefstroom|Brits|Hartbeespoort|Lichtenburg|Vryburg|Zeerust|Wolmaransstad|Orkney|Stilfontein|Ga-Mogopa|Mogwase|Phokeng, Rustenburg|Jouberton, Klerksdorp|Ikageng, Potchefstroom|Madibeng|Marikana",
+"Free State":"Bloemfontein|Mangaung|Botshabelo|Thaba Nchu|Welkom|Kroonstad|Bethlehem|Sasolburg|Parys|Harrismith|Phuthaditjhaba|Virginia|Odendaalsrus|Ficksburg|Heilbron|Frankfort|Senekal|Ladybrand|Zastron|Trompsburg",
+"Limpopo":"Polokwane|Seshego, Polokwane|Mankweng, Polokwane|Thohoyandou|Tzaneen|Mokopane|Lephalale|Musina|Louis Trichardt (Makhado)|Phalaborwa|Bela-Bela|Modimolle|Burgersfort|Giyani|Groblersdal|Jane Furse|Mokopane|Marble Hall|Hoedspruit|Mookgophong|Ellisras",
+"Mpumalanga":"Mbombela (Nelspruit)|White River|Barberton|Emalahleni (Witbank)|Middelburg|Secunda|Standerton|Ermelo|Bethal|Kriel|Embalenhle, Secunda|Kwaguqa, Emalahleni|Somarobogo, KwaMhlanga|KwaMhlanga|Siyabuswa|Ekangala|Kabokweni|KaNyamazane|Hazyview|Graskop|Sabie|Lydenburg (Mashishing)|Malelane|Komatipoort|Piet Retief|Volksrust|Balfour|Delmas|Hendrina|Carolina|Groblersdal|Marble Hall|Bushbuckridge|Thaba Chweu"
+};
+const TRACKERS=["Netstar","Tracker","Cartrack","Ctrack","MiX Telematics","Matrix Vehicle Tracking","Ituran","Beame","Digicore","Pointer Recovery","Lo-Jack","Verizon Connect","Vodacom Vehicle Tracking","Autotrack","Mobicom","Tracker fitted by the dealer (not sure which)","Other (type it)","Don't know"];
+const ALL_SUBURBS=[].concat(...Object.values(SUBURBS).map(v=>v.split("|")));
+const AGENT="Shaahid"; // change this one word when more agents are added
+const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
+const Q = [
+ {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
+ {id:"C1",h:"Province",sec:"Personal information",text:"Which province do you stay in, is it?",type:"single",opts:["KwaZulu Natal","Gauteng","Western Cape","Eastern Cape","Northern Cape","North West","Free State","Limpopo","Mpumalanga"]},
+ {id:"C2",h:"Suburb",sec:"Personal information",text:"Which suburb?",type:"combo",list:"suburb",note:"Pick from the list, or type it if it is not there."},
+ {id:"C3",h:"Employment",sec:"Personal information",text:"Are you currently full time, part time or self-employed?",type:"single",opts:["Self Employed","Full time employed","Part time employed","Retired","Student","Unemployed","Stay home mum/dad"]},
+ {id:"D1",h:"Car year",sec:"Your vehicle",text:"What is the year model of your main car?",type:"combo",list:"year",note:"Pick the year from the list."},
+ {id:"D2",h:"Car type",sec:"Your vehicle",text:"What type of car do you have? Is it an Audi A1, VW Polo, Toyota Corolla ......?",type:"combo",list:"car",note:"Pick from the list, or type it if it is not there. It is used below as the car name."},
+ {id:"D3",h:"Cars in household",sec:"Your vehicle",text:"How many cars do you have in your household?",type:"single",opts:["1","2","3","More than 3"]},
+ {id:"E1",h:"Has tracker",sec:"Vehicle tracking",text:"Do you have an active tracking device in your {car}?",type:"single",opts:["Yes","No","Don't know"]},
+ {id:"E2",h:"Tracker company",sec:"Vehicle tracking",text:"Which tracking company are you with?",type:"combo",list:"tracker",show:a=>a.E1==="Yes",note:"IF HAS TRACKER. Pick from the list, or type it if it is not there."},
+ {id:"E3",h:"Tracker age",sec:"Vehicle tracking",text:"Roughly how long do you have your {tracker} in your {car}?",type:"single",opts:["Less than 1 year","1 to 2 years","2 to 3 years","3+ years"],show:a=>a.E1==="Yes",note:"IF clients do not know, then probe: Is it more or less than 3 years? (This shows if they are out of contract: most tracker contracts are 36 months.)"},
+ {id:"F1",h:"Warranty",sec:"Motor warranty",text:"Does your {car} have a manufacturer's warranty?",type:"single",opts:["Have manufacturer's warranty","Extended warranty","No warranty","Don't know"],note:"IF NO: Have you extended your warranty to cover major issues like engine or gearbox failure?",
+  noteFn:a=>{const y=parseInt(a.D1,10);if(!y)return"";const age=new Date().getFullYear()-y;return age>=8?"Car is about "+age+" years old: a manufacturer's warranty is unlikely.":age<=3?"Car is about "+age+" years old: a manufacturer's warranty is likely still valid.":""}},
+ {id:"F2",h:"Mileage",sec:"Motor warranty",text:"Is your mileage above 300 000 km or below?",type:"single",opts:["Above","Below","Don't know"]},
+ {id:"G1",h:"Opt-in",sec:"Opt-in",text:"Based on your answers today, we may contact you if we come across any services that can help you save money, time, as well as reduce your risk? OK OR (is that ok)",type:"single",opts:["Yes","No"]}
+];
+
+/* ============ STATE ============ */
+let S={a:{},started:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let _mem="[]";const store={get(){try{return JSON.parse(localStorage.getItem("innovate_survey_v1")||"[]")}catch(e){try{return JSON.parse(_mem)}catch(e2){return[]}}},set(v){_mem=JSON.stringify(v);try{localStorage.setItem("innovate_survey_v1",JSON.stringify(v))}catch(e){}}};
+const who=()=>({agent:AGENT,name:$("#cn").value.trim(),surname:$("#sn").value.trim(),number:$("#num").value.trim()});
+const car=()=>{const y=(S.a.D1||"").trim(),m=(S.a.D2||"").trim();return (y||m)?("("+[y,m].filter(Boolean).join(" ")+")"):"car"};
+const prov=()=>{const p=S.a.E2;return(p&&p!=="Other"&&p!=="Don't know")?p:"tracker"};
+// fill: returns safe HTML with live token spans
+function fill(t){
+ const w=who();
+ return esc(t||"").replace(/\{tracker\}/g,'<span data-tok="tracker">'+esc(prov())+'</span>')
+  .replace(/\{car\}/g,'<span data-tok="car">'+esc(car())+'</span>')
+  .replace(/\{name\}/g,esc(w.name||"[Customer]")).replace(/\{agent\}/g,esc(w.agent||"[Agent]"));
+}
+function refreshTokens(){document.querySelectorAll('[data-tok="car"]').forEach(e=>e.textContent=car());document.querySelectorAll('[data-tok="tracker"]').forEach(e=>e.textContent=prov())}
+
+/* ============ BUILD LIST (guided + dynamic) ============ */
+S.done={};S.lastCur=null;
+const need=q=>q.type==="single"||q.type==="multi"||q.type==="scale";
+const has=q=>q.type==="multi"?(S.a[q.id]||[]).length>0:!!S.a[q.id];
+const isDone=q=>need(q)&&q.type!=="multi"?has(q):!!S.done[q.id]&&(q.type==="multi"?has(q):true);
+function plan(){
+ const list=[];let stop=null;
+ for(const q of Q){
+  if(q.show&&!q.show(S.a))continue;
+  list.push(q);
+  const st=q.stop?q.stop(S.a):null;
+  if(st&&S.a[q.id]){stop={disp:st,after:q.id};break}
+ }
+ return{list,stop};
+}
+function sigOf(q){
+ const free=(q.type==="text"||q.type==="combo");
+ const v=free?"":JSON.stringify(S.a[q.id]||"");
+ const say=typeof q.say==="function"?q.say(S.a):q.say;
+ const nf=q.noteFn?q.noteFn(S.a):"";
+ return JSON.stringify([q.id,say||"",q.text,q.note||"",nf,q.type,v,prov(),car(),who().name,q.list==="suburb"?S.a.C1||"":""]);
+}
+function listOptions(q){
+ if(q.list==="year")return YEARS;
+ if(q.list==="car")return CARS;
+ if(q.list==="tracker")return TRACKERS;
+ if(q.list==="suburb"){const p=S.a.C1; return (p&&SUBURBS[p])?SUBURBS[p].split("|").concat(["Other suburb (type it)"]):ALL_SUBURBS}
+ return [];
+}
+function qHTML(q,lastSec){
+ const say=typeof q.say==="function"?q.say(S.a):q.say;
+ const nf=q.noteFn?q.noteFn(S.a):"";
+ const note=[q.note,nf].filter(Boolean).join(" ");
+ const val=S.a[q.id];
+ let body="";
+ if(q.type==="single")body='<div class="opts">'+q.opts.map((o,k)=>`<label class="o"><input type="radio" name="${q.id}" value="${esc(o)}"${val===o?" checked":""}><span class="k">${k+1}</span> ${esc(o)}</label>`).join("")+'</div>';
+ else if(q.type==="multi")body='<div class="opts">'+q.opts.map(o=>`<label class="o"><input type="checkbox" name="${q.id}" value="${esc(o)}"${(val||[]).includes(o)?" checked":""}> ${esc(o)}</label>`).join("")+'</div><button class="btn p nx" data-next="'+q.id+'">Next</button>';
+ else if(q.type==="scale")body='<div class="opts scale">'+[1,2,3,4,5].map(n=>`<label class="o"><input type="radio" name="${q.id}" value="${n}"${val===String(n)?" checked":""}> ${n}</label>`).join("")+'</div>';
+ else if(q.type==="combo")body=`<input type="text" data-q="${q.id}" list="dl-${q.id}" placeholder="Click to pick, or type" value="${esc(val||"")}" autocomplete="off"><datalist id="dl-${q.id}">${listOptions(q).map(o=>`<option value="${esc(o)}">`).join("")}</datalist><button class="btn p nx" data-next="${q.id}">Next</button>`;
+ else body=`<input type="text" data-q="${q.id}" value="${esc(val||"")}"><button class="btn p nx" data-next="${q.id}">Next</button>`;
+ const maxn=q.type==="multi"&&q.max?" (choose up to "+q.max+")":"";
+ return (q.sec!==lastSec?`<div class="sec">${esc(q.sec)}</div>`:"")+
+  `<div class="qb" data-id="${q.id}">${say?`<div class="say"><b>SAY</b>${fill(say)}</div>`:""}<div class="q">${fill(q.text)}${maxn}</div>${note?`<div class="note">${fill(note)}</div>`:""}${body}</div>`;
+}
+function render(){
+ const {list,stop}=plan();
+ const cur=stop?-1:list.findIndex(q=>!isDone(q));
+ const shown=stop?list:(cur<0?list:list.slice(0,cur+1));
+ const box=$("#list"); const have={};
+ [...box.children].forEach(c=>{have[c.dataset.key]=c});
+ const frag=document.createDocumentFragment(); let last=null;
+ shown.forEach(q=>{
+  const key=q.id+"|"+sigOf(q)+"|"+(q.sec!==last?"S":"");
+  let node=have[key];
+  if(!node){const w=document.createElement("div");w.innerHTML=qHTML(q,last);node=document.createElement("div");node.dataset.key=key;node.dataset.qid=q.id;while(w.firstChild)node.appendChild(w.firstChild)}
+  node.classList.toggle("curq",!stop&&cur>=0&&shown[cur]===q);
+  frag.appendChild(node); last=q.sec;
+ });
+ box.replaceChildren(frag);
+ $("#stop").innerHTML=stop?`<div class="stopbox">${esc(stopText(stop.disp))}</div>`:"";
+ const finished=stop||cur<0;
+ $("#bottom").style.display=finished?"":"none";
+ const total=list.length, done=list.filter(isDone).length;
+ $("#prog").innerHTML=finished?"":`Question ${Math.min(done+1,total)} of about ${total} <button class="lnk" id="early">Customer stopped early</button>`;
+ const er=$("#early"); if(er)er.onclick=()=>finish(true);
+ const curId=finished?"END":list[cur].id;
+ if(S.lastCur!==curId){
+  S.lastCur=curId;
+  const t=finished?$("#bottom"):box.querySelector('.qb[data-id="'+curId+'"]');
+  if(t&&S.started)setTimeout(()=>t.scrollIntoView({behavior:"smooth",block:"center"}),30);
+  const inp=!finished&&box.querySelector('.qb[data-id="'+curId+'"] input[type=text]'); if(inp&&S.started)setTimeout(()=>inp.focus({preventScroll:true}),350);
+ }
+ updFoot();
+}
+function stopText(d){return d==="Call back"?"END THE CALL: say thank you. The callback is set in VICIdial. Then click Submit to clear the form.":d==="Refused"?"END THE CALL politely. Then click Submit to clear the form.":"END THE CALL: this survey is for car owners who decide about their car. Say thank you. Then click Submit to clear the form."}
+
+/* ============ EVENTS ============ */
+function commitText(id){S.done[id]=true;render()}
+$("#list").addEventListener("change",e=>{
+ const t=e.target; S.started=true;
+ if(t.type==="radio"){S.a[t.name]=t.value;render()}
+ else if(t.type==="checkbox"){
+  const q=Q.find(x=>x.id===t.name), arr=S.a[t.name]||[];
+  if(t.checked){ if(q.max&&arr.length>=q.max){t.checked=false;return} arr.push(t.value)} else {const k=arr.indexOf(t.value);if(k>-1)arr.splice(k,1)}
+  S.a[t.name]=arr;
+ } else if(t.dataset.q){
+  const q=Q.find(x=>x.id===t.dataset.q); S.a[q.id]=t.value;
+  if(q.type==="combo"&&t.value&&listOptions(q).includes(t.value)&&!t.value.endsWith("(type it)"))commitText(q.id);
+ }
+});
+$("#list").addEventListener("input",e=>{const t=e.target; if(t.dataset.q){S.a[t.dataset.q]=t.value; refreshTokens()}});
+$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-next]"); if(b){S.started=true;commitText(b.dataset.next)}});
+$("#list").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.q){e.preventDefault();S.started=true;commitText(e.target.dataset.q)} });
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
+ const n=parseInt(e.key,10); if(!n)return;
+ const cq=document.querySelector(".qb.curq"); if(!cq)return;
+ const radios=[...cq.querySelectorAll('input[type=radio]')]; const r=radios[n-1]; if(r){S.started=true;r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}
+});
+$("#cn").addEventListener("input",()=>{S.started=true;render()});
+$("#notes").addEventListener("input",()=>{S.notes=$("#notes").value});
+
+/* ============ FLAGS / RECAP ============ */
+function flags(){
+ const a=S.a, t=[], w=[];
+ if(a.E1&&a.E1!=="Yes")t.push("No tracker");
+ if(a.E1==="Yes"&&a.E3==="3+ years")t.push("Tracker 3+ years old: likely OUT OF CONTRACT");
+ else if(a.E1==="Yes"&&a.E3==="2 to 3 years")t.push("Tracker 2 to 3 years old: contract ending soon");
+ if(["No warranty","Don't know"].includes(a.F1))w.push("No warranty (or unsure)");
+ if(a.F2==="Above"&&["No warranty","Don't know"].includes(a.F1))w.push("Mileage above 300 000 km");
+ return{t,w};
+}
+const vehicle=()=>[S.a.D1,S.a.D2].filter(Boolean).join(" ");
+
+/* ============ SUBMIT ============ */
+function finish(incomplete){
+ const {list,stop}=plan(); const w=who();
+ let disp;
+ if(stop)disp=stop.disp;
+ else{
+  const missing=list.filter(q=>need(q)&&!has(q));
+  document.querySelectorAll(".qb").forEach(b=>b.classList.remove("miss"));
+  if(missing.length&&!incomplete){
+   missing.forEach(q=>{const b=document.querySelector('.qb[data-id="'+q.id+'"]');if(b)b.classList.add("miss")});
+   $("#smsg").textContent=missing.length+" question"+(missing.length>1?"s":"")+" still need an answer (shown in red). If the customer stopped, click Submit INCOMPLETE.";
+   document.querySelector('.qb[data-id="'+missing[0].id+'"]').scrollIntoView({behavior:"smooth",block:"center"});
+   return;
+  }
+  disp=missing.length?"Partial":"Complete";
+ }
+ const f=flags(), optin=S.a.G1==="Yes";
+ if(optin&&(!w.name||!w.number)){ $("#smsg").textContent="This customer opted in. Please type their name and number at the top so the sales agent can call them."; (w.name?$("#num"):$("#cn")).focus(); window.scrollTo(0,0); return }
+ const rec={id:(window.crypto&&crypto.randomUUID?crypto.randomUUID():"r"+Date.now()+Math.random().toString(16).slice(2)),sheet:"pending",time:new Date().toISOString(),agent:w.agent,customer:[w.name,w.surname].filter(Boolean).join(" "),number:w.number,disposition:disp,trackingLead:f.t.join("; "),warrantyLead:f.w.join("; "),notes:S.notes||"",answers:JSON.parse(JSON.stringify(S.a))};
+ const A=S.a, val=id=>Array.isArray(A[id])?A[id].join("; "):(A[id]||"");
+ rec.row={"Record ID":rec.id,"Call time":rec.time,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Notes":rec.notes};
+ Q.forEach(q=>{rec.row[q.h]=val(q.id)});
+ rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Province":val("C1"),"Suburb":val("C2"),"Vehicle":vehicle(),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
+ if(optin){const all=store.get();all.push(rec);store.set(all)}
+ showResult(rec,optin,f);
+ if(optin)syncAll();
+}
+function showResult(rec,optin,f){
+ const w=rec.customer||"[Name]";
+ let say;
+ if(rec.disposition==="Call back")say="No problem, "+w+". Thank you for your time and have a lovely day.";
+ else if(rec.disposition==="Refused")say="No problem at all. Thank you for your time and have a lovely day.";
+ else if(rec.disposition==="Not qualified")say="Thank you for your time, this survey is for car owners who decide about their car. Have a lovely day.";
+ else if(optin)say="Thank you, "+w+", that is the survey done and your answers really help. Have a lovely day.";
+ else say="Thank you for your time, "+w+". Your answers help us understand what motorists need. Have a lovely day.";
+ $("#result").innerHTML=`<div class="card" style="border-color:#2CCCC4"><b style="color:#18305E">${optin?"Lead captured":"Survey finished"}</b>
+  <div class="say" style="margin-top:8px"><b>SAY</b>${esc(say)}</div>
+  <div class="msg" id="svst">${optin?"Saving...":"Nothing was saved because the customer did not opt in."}</div></div>`;
+ S={a:{},done:{},lastCur:null,started:false}; $("#cn").value=""; $("#sn").value=""; $("#num").value=""; $("#notes").value=""; $("#smsg").textContent="";
+ render(); window.scrollTo(0,0);
+}
+
+/* ============ SEND TO GOOGLE SHEET ============ */
+async function sendOne(r){
+ const opt={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:CFG.token},r)),redirect:"follow"};
+ try{const res=await fetch(CFG.url,opt);const j=await res.json();return j&&j.ok?"confirmed":"error:"+((j&&j.error)||"unknown")}
+ catch(e){
+  try{await fetch(CFG.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:opt.body});return "unconfirmed"}catch(e2){return "offline"}
+ }
+}
+let syncing=false;
+async function syncAll(){
+ if(syncing)return; syncing=true;
+ const all=store.get();
+ for(const r of all){ if(r.sheet==="confirmed"||r.sheet==="unconfirmed")continue;
+  r.sheet=await sendOne(r); store.set(all); if(r.sheet==="offline")break }
+ syncing=false; updFoot();
+ const last=all[all.length-1], el=$("#svst");
+ if(el&&last)el.textContent=last.sheet==="confirmed"||last.sheet==="unconfirmed"?"Saved to the Google Sheet.":last.sheet==="offline"?"No internet. Saved on this computer and will send automatically when you are online.":"Saved on this computer. Could not reach the Sheet yet, it will retry.";
+}
+function updFoot(){
+ const all=store.get(), wait=all.filter(r=>!["confirmed","unconfirmed"].includes(r.sheet)).length;
+ $("#foot").innerHTML=`Leads saved on this computer: ${all.length} &middot; waiting to send: ${wait}`+(wait?` <a id="resend">Send now</a>`:"")+` <a id="csv">Download backup</a>`;
+ const rs=$("#resend"); if(rs)rs.onclick=()=>{store.get().forEach(r=>{if(String(r.sheet).startsWith("error"))r.sheet="pending"});store.set(store.get());syncAll()};
+ $("#csv").onclick=()=>{
+  const ids=Q.map(q=>q.id), hs=Q.map(q=>q.h), q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["Time","Agent","Customer","Number","Result","Tracking lead","Warranty lead","Notes",...hs]];
+  all.forEach(r=>rows.push([r.time,r.agent,r.customer,r.number,r.disposition,r.trackingLead,r.warrantyLead,r.notes,...ids.map(id=>Array.isArray(r.answers[id])?r.answers[id].join("; "):(r.answers[id]||""))]));
+  const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Innovate_Survey_Backup_"+new Date().toISOString().slice(0,10)+".csv";a.click();
+ };
+}
+$("#sub").onclick=()=>finish(false);
+$("#subInc").onclick=()=>finish(true);
+window.addEventListener("online",syncAll);
+render(); syncAll();
+</script>
+</body>
+</html>
