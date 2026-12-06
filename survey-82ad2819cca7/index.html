@@ -133,9 +133,9 @@ const ALL_SUBURBS=[].concat(...Object.values(SUBURBS).map(v=>v.split("|")));
 const COMMON={car:["Toyota Hilux","Volkswagen Polo Vivo","Volkswagen Polo","Toyota Corolla","Toyota Corolla Cross","Ford Ranger","Toyota Fortuner","Suzuki Swift","Toyota Starlet","Toyota Etios","Isuzu D-Max","Nissan NP200","Hyundai Grand i10","Haval Jolion","Kia Picanto","Renault Kwid"],tracker:["Netstar","Tracker","Cartrack","Ctrack","MiX Telematics","Matrix Vehicle Tracking","Ituran"]};
 function chipsHTML(q){const c=COMMON[q.list];return c?'<div class="chips"><span class="cl">Common:</span>'+c.map(v=>'<button type="button" class="chip" data-pick="'+q.id+'" data-val="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>':""}
 const AGENT="Shaahid"; // change this one word when more agents are added
-const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
+const CFG={url:"https://script.google.com/macros/s/AKfycbz8IFhxIyv1eiaTxc4_vl8Fv0sBIF89GdRwXet0VDE4DcB6tSFZzmebzQ8c7OxjifTLDw/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
 const Q = [
- {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
+ {id:"A1",h:"Agreed to survey",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
  {id:"B1",h:"Car importance",sec:"Your car",text:"How important is your car to you?",type:"single",opts:["Very important","Important","Somewhat important","Not very important"]},
  {id:"C3",h:"Employment",sec:"Personal information",text:"Are you currently full time, part time or self-employed?",type:"single",opts:["Self Employed","Full time employed","Part time employed","Retired","Student","Unemployed","Stay home mum/dad"]},
  {id:"D1",h:"Car year",sec:"Your vehicle",text:"What is the year model of your main car?",type:"combo",list:"year",note:"Pick the year from the list."},
@@ -154,7 +154,7 @@ const Q = [
  {id:"F2",h:"Mileage",sec:"Motor warranty",text:"Is your mileage above 300 000 km or below?",type:"single",opts:["Above","Below","Don't know"]},
  {id:"F4",h:"All vehicles warranty",sec:"Motor warranty",text:"Do all of your vehicles have a motor warranty?",type:"single",opts:["Yes, all of them","Some of them","None of them"],show:a=>a.D3&&a.D3!=="1"},
  {id:"F3",h:"Income band",sec:"Last question",text:"I don't want to know your exact monthly salary, but roughly do you earn Less than 8k, 8k to 20k, More than 20k, refused",type:"single",opts:["Below R8k","R8k to R20k","More than R20k","Refused"]},
- {id:"G1",h:"Opt-in",sec:"Opt-in",text:"Based on your answers today, we may contact you if we come across any services that can help you save money, time, as well as reduce your risk? OK OR (is that ok)",type:"single",opts:["Yes","No"]}
+ {id:"G1",h:"Consent to be contacted",sec:"Opt-in",text:"Based on your answers today, we may contact you if we come across any services that can help you save money, time, as well as reduce your risk? OK OR (is that ok)",type:"single",opts:["Yes","No"]}
 ];
 
 /* ============ STATE ============ */
@@ -326,7 +326,7 @@ function finish(incomplete){
  const A=S.a, val=id=>Array.isArray(A[id])?A[id].join("; "):(A[id]||"");
  rec.row={"Record ID":rec.id,"Call time":rec.time,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Notes":rec.notes};
  Q.forEach(q=>{rec.row[q.h]=val(q.id)});
- rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Vehicle":vehicle(),"Other vehicles":[[val("D4"),val("D5")].filter(Boolean).join(" "),[val("D6"),val("D7")].filter(Boolean).join(" ")].filter(Boolean).join(" ; "),"All vehicles tracked":val("E4"),"All vehicles warranty":val("F4"),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
+ rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Vehicle":vehicle(),"Other vehicles":[[val("D4"),val("D5")].filter(Boolean).join(" "),[val("D6"),val("D7")].filter(Boolean).join(" ")].filter(Boolean).join(" ; "),"All vehicles tracked":val("E4"),"All vehicles warranty":val("F4"),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
  if(optin){const all=store.get();all.push(rec);store.set(all)}
  showResult(rec,optin,f);
  if(optin)syncAll();
