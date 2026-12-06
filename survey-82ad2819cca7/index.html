@@ -129,7 +129,7 @@ const ALL_SUBURBS=[].concat(...Object.values(SUBURBS).map(v=>v.split("|")));
 const AGENT="Shaahid"; // change this one word when more agents are added
 const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
 const Q = [
- {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey on how important your car is to you, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
+ {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
  {id:"B1",h:"Car importance",sec:"Your car",text:"How important is your car to you?",type:"single",opts:["Very important","Important","Somewhat important","Not very important"]},
  {id:"C3",h:"Employment",sec:"Personal information",text:"Are you currently full time, part time or self-employed?",type:"single",opts:["Self Employed","Full time employed","Part time employed","Retired","Student","Unemployed","Stay home mum/dad"]},
  {id:"D1",h:"Car year",sec:"Your vehicle",text:"What is the year model of your main car?",type:"combo",list:"year",note:"Pick the year from the list."},
