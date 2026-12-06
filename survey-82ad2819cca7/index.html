@@ -140,6 +140,7 @@ const Q = [
  {id:"F1",h:"Warranty",sec:"Motor warranty",text:"Does your {car} have a manufacturer's warranty?",type:"single",opts:["Have manufacturer's warranty","Extended warranty","No warranty","Don't know"],note:"IF NO: Have you extended your warranty to cover major issues like engine or gearbox failure?",
   noteFn:a=>{const y=parseInt(a.D1,10);if(!y)return"";const age=new Date().getFullYear()-y;return age>=8?"Car is about "+age+" years old: a manufacturer's warranty is unlikely.":age<=3?"Car is about "+age+" years old: a manufacturer's warranty is likely still valid.":""}},
  {id:"F2",h:"Mileage",sec:"Motor warranty",text:"Is your mileage above 300 000 km or below?",type:"single",opts:["Above","Below","Don't know"]},
+ {id:"F3",h:"Income band",sec:"Last question",text:"I don't want to know your exact monthly salary, but roughly do you earn Less than 8k, 8k to 20k, More than 20k, refused",type:"single",opts:["Below R8k","R8k to R20k","More than R20k","Refused"]},
  {id:"G1",h:"Opt-in",sec:"Opt-in",text:"Based on your answers today, we may contact you if we come across any services that can help you save money, time, as well as reduce your risk? OK OR (is that ok)",type:"single",opts:["Yes","No"]}
 ];
 
