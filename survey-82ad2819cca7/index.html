@@ -135,12 +135,18 @@ const Q = [
  {id:"D1",h:"Car year",sec:"Your vehicle",text:"What is the year model of your main car?",type:"combo",list:"year",note:"Pick the year from the list."},
  {id:"D2",h:"Car type",sec:"Your vehicle",text:"What type of car do you have? Is it an Audi A1, VW Polo, Toyota Corolla ......?",type:"combo",list:"car",note:"Pick from the list, or type it if it is not there. It is used below as the car name."},
  {id:"D3",h:"Cars in household",sec:"Your vehicle",text:"How many cars do you have in your household?",type:"single",opts:["1","2","3","More than 3"]},
+ {id:"D4",h:"Other vehicle 1",sec:"Your vehicle",text:"What other vehicle do you have?",type:"combo",list:"car",show:a=>a.D3&&a.D3!=="1",note:"Pick from the list, or type it if it is not there."},
+ {id:"D5",h:"Other vehicle 1 year",sec:"Your vehicle",text:"What year model is that vehicle?",type:"combo",list:"year",show:a=>a.D3&&a.D3!=="1"},
+ {id:"D6",h:"Other vehicle 2",sec:"Your vehicle",text:"And what is the next vehicle?",type:"combo",list:"car",show:a=>a.D3==="3"||a.D3==="More than 3",note:"Pick from the list, or type it if it is not there."},
+ {id:"D7",h:"Other vehicle 2 year",sec:"Your vehicle",text:"What year model is that one?",type:"combo",list:"year",show:a=>a.D3==="3"||a.D3==="More than 3"},
  {id:"E1",h:"Has tracker",sec:"Vehicle tracking",text:"Do you have an active tracking device in your {car}?",type:"single",opts:["Yes","No","Don't know"]},
  {id:"E2",h:"Tracker company",sec:"Vehicle tracking",text:"Which tracking company are you with?",type:"combo",list:"tracker",show:a=>a.E1==="Yes",note:"IF HAS TRACKER. Pick from the list, or type it if it is not there."},
  {id:"E3",h:"Tracker age",sec:"Vehicle tracking",text:"Roughly how long do you have your {tracker} in your {car}?",type:"single",opts:["Less than 1 year","1 to 2 years","2 to 3 years","3+ years"],show:a=>a.E1==="Yes",note:"IF clients do not know, then probe: Is it more or less than 3 years? (This shows if they are out of contract: most tracker contracts are 36 months.)"},
+ {id:"E4",h:"All vehicles tracked",sec:"Vehicle tracking",text:"Do all of your vehicles have tracking devices?",type:"single",opts:["Yes, all of them","Some of them","None of them"],show:a=>a.D3&&a.D3!=="1"},
  {id:"F1",h:"Warranty",sec:"Motor warranty",text:"Does your {car} have a manufacturer's warranty?",type:"single",opts:["Have manufacturer's warranty","Extended warranty","No warranty","Don't know"],note:"IF NO: Have you extended your warranty to cover major issues like engine or gearbox failure?",
   noteFn:a=>{const y=parseInt(a.D1,10);if(!y)return"";const age=new Date().getFullYear()-y;return age>=8?"Car is about "+age+" years old: a manufacturer's warranty is unlikely.":age<=3?"Car is about "+age+" years old: a manufacturer's warranty is likely still valid.":""}},
  {id:"F2",h:"Mileage",sec:"Motor warranty",text:"Is your mileage above 300 000 km or below?",type:"single",opts:["Above","Below","Don't know"]},
+ {id:"F4",h:"All vehicles warranty",sec:"Motor warranty",text:"Do all of your vehicles have a motor warranty?",type:"single",opts:["Yes, all of them","Some of them","None of them"],show:a=>a.D3&&a.D3!=="1"},
  {id:"F3",h:"Income band",sec:"Last question",text:"I don't want to know your exact monthly salary, but roughly do you earn Less than 8k, 8k to 20k, More than 20k, refused",type:"single",opts:["Below R8k","R8k to R20k","More than R20k","Refused"]},
  {id:"G1",h:"Opt-in",sec:"Opt-in",text:"Based on your answers today, we may contact you if we come across any services that can help you save money, time, as well as reduce your risk? OK OR (is that ok)",type:"single",opts:["Yes","No"]}
 ];
@@ -270,6 +276,8 @@ function flags(){
  if(a.E1&&a.E1!=="Yes")t.push("No tracker");
  if(a.E1==="Yes"&&a.E3==="3+ years")t.push("Tracker 3+ years old: likely OUT OF CONTRACT");
  else if(a.E1==="Yes"&&a.E3==="2 to 3 years")t.push("Tracker 2 to 3 years old: contract ending soon");
+ if(["Some of them","None of them"].includes(a.E4))t.push("Other vehicles without a tracker");
+ if(["Some of them","None of them"].includes(a.F4))w.push("Other vehicles without a motor warranty");
  if(["No warranty","Don't know"].includes(a.F1))w.push("No warranty (or unsure)");
  if(a.F2==="Above"&&["No warranty","Don't know"].includes(a.F1))w.push("Mileage above 300 000 km");
  return{t,w};
@@ -298,7 +306,7 @@ function finish(incomplete){
  const A=S.a, val=id=>Array.isArray(A[id])?A[id].join("; "):(A[id]||"");
  rec.row={"Record ID":rec.id,"Call time":rec.time,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Notes":rec.notes};
  Q.forEach(q=>{rec.row[q.h]=val(q.id)});
- rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Vehicle":vehicle(),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
+ rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Vehicle":vehicle(),"Other vehicles":[[val("D4"),val("D5")].filter(Boolean).join(" "),[val("D6"),val("D7")].filter(Boolean).join(" ")].filter(Boolean).join(" ; "),"All vehicles tracked":val("E4"),"All vehicles warranty":val("F4"),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
  if(optin){const all=store.get();all.push(rec);store.set(all)}
  showResult(rec,optin,f);
  if(optin)syncAll();
