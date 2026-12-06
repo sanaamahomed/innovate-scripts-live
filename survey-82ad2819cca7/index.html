@@ -130,8 +130,6 @@ const AGENT="Shaahid"; // change this one word when more agents are added
 const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
 const Q = [
  {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey on how important your car is to you, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
- {id:"C1",h:"Province",sec:"Personal information",text:"Which province do you stay in, is it?",type:"single",opts:["KwaZulu Natal","Gauteng","Western Cape","Eastern Cape","Northern Cape","North West","Free State","Limpopo","Mpumalanga"]},
- {id:"C2",h:"Suburb",sec:"Personal information",text:"Which suburb?",type:"combo",list:"suburb",note:"Pick from the list, or type it if it is not there."},
  {id:"C3",h:"Employment",sec:"Personal information",text:"Are you currently full time, part time or self-employed?",type:"single",opts:["Self Employed","Full time employed","Part time employed","Retired","Student","Unemployed","Stay home mum/dad"]},
  {id:"D1",h:"Car year",sec:"Your vehicle",text:"What is the year model of your main car?",type:"combo",list:"year",note:"Pick the year from the list."},
  {id:"D2",h:"Car type",sec:"Your vehicle",text:"What type of car do you have? Is it an Audi A1, VW Polo, Toyota Corolla ......?",type:"combo",list:"car",note:"Pick from the list, or type it if it is not there. It is used below as the car name."},
@@ -298,7 +296,7 @@ function finish(incomplete){
  const A=S.a, val=id=>Array.isArray(A[id])?A[id].join("; "):(A[id]||"");
  rec.row={"Record ID":rec.id,"Call time":rec.time,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Notes":rec.notes};
  Q.forEach(q=>{rec.row[q.h]=val(q.id)});
- rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Province":val("C1"),"Suburb":val("C2"),"Vehicle":vehicle(),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
+ rec.lead={"Record ID":rec.id,"Agent":rec.agent,"Customer":rec.customer,"Number":rec.number,"Best time to call":val("G2"),"Tracking lead":rec.trackingLead,"Warranty lead":rec.warrantyLead,"Vehicle":vehicle(),"Has tracker":val("E1"),"Tracker company":val("E2"),"Tracker age":val("E3")+(val("E3")==="3+ years"?" (likely out of contract)":val("E3")==="2 to 3 years"?" (contract ending soon)":""),"Warranty":val("F1"),"Mileage":val("F2"),"Notes":rec.notes,"Status":"New","Assigned to":"","Called at":"","Outcome":""};
  if(optin){const all=store.get();all.push(rec);store.set(all)}
  showResult(rec,optin,f);
  if(optin)syncAll();
