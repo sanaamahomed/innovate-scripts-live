@@ -43,6 +43,7 @@ label.l{font-size:12px;font-weight:600;color:var(--grey);display:block}
 .foot{font-size:12px;color:var(--grey);text-align:center;margin-top:30px}
 .foot a{color:var(--navy);cursor:pointer;text-decoration:underline;margin:0 6px}
 .qb:not(.curq){opacity:.55}.qb.curq{border:2px solid var(--navy);box-shadow:0 2px 14px rgba(24,48,94,.18)}.qb:not(.curq) .nx{display:none}.nx{margin-top:10px}.k{background:#E0E5EB;border-radius:5px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#18305E}.lnk{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;margin-left:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;align-items:center}.cl{font-size:12px;color:var(--grey);font-weight:600}.chip{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}.chip:hover{background:var(--navy);color:#fff}
 .prog{position:sticky;top:0;background:var(--bg);padding:6px 0;font-size:13px;color:var(--grey);z-index:5}
 </style>
 </head>
@@ -126,6 +127,8 @@ const SUBURBS={
 };
 const TRACKERS=["Netstar","Tracker","Cartrack","Ctrack","MiX Telematics","Matrix Vehicle Tracking","Ituran","Beame","Digicore","Pointer Recovery","Lo-Jack","Verizon Connect","Vodacom Vehicle Tracking","Autotrack","Mobicom","Tracker fitted by the dealer (not sure which)","Other (type it)","Don't know"];
 const ALL_SUBURBS=[].concat(...Object.values(SUBURBS).map(v=>v.split("|")));
+const COMMON={car:["Toyota Hilux","Volkswagen Polo Vivo","Volkswagen Polo","Toyota Corolla","Toyota Corolla Cross","Ford Ranger","Toyota Fortuner","Suzuki Swift","Toyota Starlet","Toyota Etios","Isuzu D-Max","Nissan NP200","Hyundai Grand i10","Haval Jolion","Kia Picanto","Renault Kwid"],tracker:["Netstar","Tracker","Cartrack","Ctrack","MiX Telematics","Matrix Vehicle Tracking","Ituran"]};
+function chipsHTML(q){const c=COMMON[q.list];return c?'<div class="chips"><span class="cl">Common:</span>'+c.map(v=>'<button type="button" class="chip" data-pick="'+q.id+'" data-val="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>':""}
 const AGENT="Shaahid"; // change this one word when more agents are added
 const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
 const Q = [
@@ -188,7 +191,7 @@ function sigOf(q){
  const v=free?"":JSON.stringify(S.a[q.id]||"");
  const say=typeof q.say==="function"?q.say(S.a):q.say;
  const nf=q.noteFn?q.noteFn(S.a):"";
- return JSON.stringify([q.id,say||"",q.text,q.note||"",nf,q.type,v,prov(),car(),who().name,q.list==="suburb"?S.a.C1||"":""]);
+ return JSON.stringify([q.id,say||"",q.text,q.note||"",nf,q.type,v,prov(),car(),who().name,q.list==="suburb"?S.a.C1||"":"",free&&S.done[q.id]?"d":""]);
 }
 function listOptions(q){
  if(q.list==="year")return YEARS;
@@ -206,7 +209,7 @@ function qHTML(q,lastSec){
  if(q.type==="single")body='<div class="opts">'+q.opts.map((o,k)=>`<label class="o"><input type="radio" name="${q.id}" value="${esc(o)}"${val===o?" checked":""}><span class="k">${k+1}</span> ${esc(o)}</label>`).join("")+'</div>';
  else if(q.type==="multi")body='<div class="opts">'+q.opts.map(o=>`<label class="o"><input type="checkbox" name="${q.id}" value="${esc(o)}"${(val||[]).includes(o)?" checked":""}> ${esc(o)}</label>`).join("")+'</div><button class="btn p nx" data-next="'+q.id+'">Next</button>';
  else if(q.type==="scale")body='<div class="opts scale">'+[1,2,3,4,5].map(n=>`<label class="o"><input type="radio" name="${q.id}" value="${n}"${val===String(n)?" checked":""}> ${n}</label>`).join("")+'</div>';
- else if(q.type==="combo")body=`<input type="text" data-q="${q.id}" list="dl-${q.id}" placeholder="Click to pick, or type" value="${esc(val||"")}" autocomplete="off"><datalist id="dl-${q.id}">${listOptions(q).map(o=>`<option value="${esc(o)}">`).join("")}</datalist><button class="btn p nx" data-next="${q.id}">Next</button>`;
+ else if(q.type==="combo")body=chipsHTML(q)+`<input type="text" data-q="${q.id}" list="dl-${q.id}" placeholder="Click to pick, or type" value="${esc(val||"")}" autocomplete="off"><datalist id="dl-${q.id}">${listOptions(q).map(o=>`<option value="${esc(o)}">`).join("")}</datalist><button class="btn p nx" data-next="${q.id}">Next</button>`;
  else body=`<input type="text" data-q="${q.id}" value="${esc(val||"")}"><button class="btn p nx" data-next="${q.id}">Next</button>`;
  const maxn=q.type==="multi"&&q.max?" (choose up to "+q.max+")":"";
  return (q.sec!==lastSec?`<div class="sec">${esc(q.sec)}</div>`:"")+
@@ -259,7 +262,7 @@ $("#list").addEventListener("change",e=>{
  }
 });
 $("#list").addEventListener("input",e=>{const t=e.target; if(t.dataset.q){S.a[t.dataset.q]=t.value; refreshTokens()}});
-$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-next]"); if(b){S.started=true;commitText(b.dataset.next)}});
+$("#list").addEventListener("click",e=>{const c=e.target.closest("[data-pick]"); if(c){S.started=true;S.a[c.dataset.pick]=c.dataset.val;commitText(c.dataset.pick);return} const b=e.target.closest("[data-next]"); if(b){S.started=true;commitText(b.dataset.next)}});
 $("#list").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.q){e.preventDefault();S.started=true;commitText(e.target.dataset.q)} });
 document.addEventListener("keydown",e=>{
  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
