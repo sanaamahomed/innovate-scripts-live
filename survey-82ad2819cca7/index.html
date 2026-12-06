@@ -45,10 +45,11 @@ label.l{font-size:12px;font-weight:600;color:var(--grey);display:block}
 .qb:not(.curq){opacity:.55}.qb.curq{border:2px solid var(--navy);box-shadow:0 2px 14px rgba(24,48,94,.18)}.qb:not(.curq) .nx{display:none}.nx{margin-top:10px}.k{background:#E0E5EB;border-radius:5px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#18305E}.lnk{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;margin-left:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;align-items:center}.cl{font-size:12px;color:var(--grey);font-weight:600}.chip{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:16px;padding:5px 12px;font-size:13px;cursor:pointer}.chip:hover{background:var(--navy);color:#fff}
 .prog{position:sticky;top:0;background:var(--bg);padding:6px 0;font-size:13px;color:var(--grey);z-index:5}
+.objb{background:var(--yellow);border:0;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;color:#111;margin-left:auto}.objp{position:fixed;top:0;right:0;width:min(380px,100%);height:100%;background:#fff;border-left:2px solid var(--navy);box-shadow:-4px 0 18px rgba(0,0,0,.2);z-index:50;overflow:auto;padding:14px 16px}.objh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--navy);font-size:18px}.objh button{border:1px solid var(--navy);background:#fff;border-radius:6px;padding:4px 12px;cursor:pointer}.objp details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;background:#F8FAFD}.objp summary{cursor:pointer;font-weight:700;color:var(--navy)}.objp p{margin:8px 0 2px;line-height:1.5}
 </style>
 </head>
 <body>
-<header><span class="logo">INNOVATE</span><span class="t">Consumer Insights: How important is your car to you?</span></header>
+<header><span class="logo">INNOVATE</span><span class="t">Consumer Insights: How important is your car to you?</span><button type="button" class="objb" id="objb">Objection help</button></header>
 <main>
  <div id="result"></div>
  <div id="top" class="card">
@@ -69,6 +70,8 @@ label.l{font-size:12px;font-weight:600;color:var(--grey);display:block}
  </div>
  <div class="foot" id="foot"></div>
 </main>
+
+<div id="objp" class="objp" style="display:none"><div class="objh"><b>Objection help</b><button type="button" id="objx">Close</button></div><details><summary>Who is this? Is this a scam?</summary><p>This is [agent] from Innovate Consumer Insights. It is a quick consumer survey. I will never ask for bank details or ID numbers, and you can stop at any time.</p></details><details><summary>How did you get my number?</summary><p>Your number is on a list we use for consumer surveys. If you would rather not be on it, I will note that for you right now. (Your team leader confirms the source.)</p></details><details><summary>I am busy / not a good time</summary><p>No problem at all. It only takes a few minutes. When would be a better time to call you back? (Set the callback in VICIdial.)</p></details><details><summary>Not interested</summary><p>I understand. It really is just a few quick questions about your car and your answers help us. Can we do it quickly? If they still say no, thank them and end the call.</p></details><details><summary>Are you selling something?</summary><p>The survey is just questions about your car. At the end I will ask if it is okay to contact you about services that could help you, and that is completely up to you.</p></details><details><summary>I do not give out personal information</summary><p>I understand. I only ask about your car, never bank details or ID numbers. You can skip any question you are not comfortable with.</p></details><details><summary>Is this call recorded?</summary><p>Yes, calls are recorded for quality purposes, and your answers stay confidential.</p></details><details><summary>How long will it take?</summary><p>About five minutes, and I will keep it quick.</p></details><details><summary>I do not own a car / I sold it</summary><p>Thank you for letting me know, I will update our records. Have a lovely day. (End the call.)</p></details><details><summary>Stop calling me / remove me</summary><p>I am sorry to have bothered you. I will make a note to remove your number. Have a good day. (Mark it in VICIdial.)</p></details></div>
 
 <script>
 const MAKES={
@@ -362,6 +365,8 @@ function updFoot(){
 $("#sub").onclick=()=>finish(false);
 $("#subInc").onclick=()=>finish(true);
 window.addEventListener("online",syncAll);
+$("#objb").onclick=()=>{$("#objp").style.display=$("#objp").style.display==="none"?"block":"none"};
+$("#objx").onclick=()=>{$("#objp").style.display="none"};
 render(); syncAll();
 </script>
 </body>
