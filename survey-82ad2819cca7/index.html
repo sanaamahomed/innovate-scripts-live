@@ -129,7 +129,7 @@ const ALL_SUBURBS=[].concat(...Object.values(SUBURBS).map(v=>v.split("|")));
 const AGENT="Shaahid"; // change this one word when more agents are added
 const CFG={url:"https://script.google.com/macros/s/AKfycbyFWEbxEU-MGGd06-FGJ4Pp2CWJkInaSnuj9CGAoNAlqFqcV7RJ-lgFWJPO6k92Y6KmLA/exec",token:"b8314f12027cf3f61612face62951fb5032d"};
 const Q = [
- {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
+ {id:"A1",h:"Consent",sec:"Introduction",say:"{name}, you are speaking to {agent} calling you from Innovate Consumer Insights. I am doing a really quick consumer survey on how important your car is to you, is that ok? Please note that all calls are recorded.",text:"Customer answer",type:"single",opts:["Yes","No"],stop:a=>a.A1==="No"?"Refused":null},
  {id:"C1",h:"Province",sec:"Personal information",text:"Which province do you stay in, is it?",type:"single",opts:["KwaZulu Natal","Gauteng","Western Cape","Eastern Cape","Northern Cape","North West","Free State","Limpopo","Mpumalanga"]},
  {id:"C2",h:"Suburb",sec:"Personal information",text:"Which suburb?",type:"combo",list:"suburb",note:"Pick from the list, or type it if it is not there."},
  {id:"C3",h:"Employment",sec:"Personal information",text:"Are you currently full time, part time or self-employed?",type:"single",opts:["Self Employed","Full time employed","Part time employed","Retired","Student","Unemployed","Stay home mum/dad"]},
