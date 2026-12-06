@@ -233,7 +233,8 @@ function render(){
   frag.appendChild(node); last=q.sec;
  });
  box.replaceChildren(frag);
- $("#stop").innerHTML=stop?`<div class="stopbox">${esc(stopText(stop.disp))}</div>`:"";
+ $("#stop").innerHTML=stop?stopHTML(stop):"";
+ const ag=$("#agreed"); if(ag)ag.onclick=()=>{S.a.A1="Yes";S.started=true;render()};
  const finished=stop||cur<0;
  $("#bottom").style.display=finished?"":"none";
  const total=list.length, done=list.filter(isDone).length;
@@ -247,6 +248,19 @@ function render(){
   const inp=!finished&&box.querySelector('.qb[data-id="'+curId+'"] input[type=text]'); if(inp&&S.started)setTimeout(()=>inp.focus({preventScroll:true}),350);
  }
  updFoot();
+}
+function stopHTML(stop){
+ if(stop.disp==="Refused"){
+  return '<div class="stopbox"><div>The customer said no. Try one gentle answer before ending the call:</div>'
+   +'<ul style="margin:8px 0 8px 18px;font-weight:500;line-height:1.5">'
+   +'<li><b>Not interested:</b> "I understand. It really is just a few quick questions about your car and it helps us. Can we do it quickly?"</li>'
+   +'<li><b>Busy:</b> "No problem at all. When would be a better time to call you back?" (Set the callback in VICIdial.)</li>'
+   +'<li><b>Worried it is a scam:</b> "This is '+esc(AGENT)+' from Innovate Consumer Insights. I will never ask for bank details or ID numbers, and you can stop at any time."</li>'
+   +'<li><b>Asks how you got the number:</b> "Your number is on a list we use for consumer surveys. If you would rather not be on it, I will note that for you now."</li></ul>'
+   +'<div style="margin-top:6px"><button type="button" class="btn y" id="agreed">Customer agreed after all</button></div>'
+   +'<div style="margin-top:8px;font-weight:500">If they still say no, thank them politely and click Submit.</div></div>';
+ }
+ return '<div class="stopbox">'+esc(stopText(stop.disp))+'</div>';
 }
 function stopText(d){return d==="Call back"?"END THE CALL: say thank you. The callback is set in VICIdial. Then click Submit to clear the form.":d==="Refused"?"END THE CALL politely. Then click Submit to clear the form.":"END THE CALL: this survey is for car owners who decide about their car. Say thank you. Then click Submit to clear the form."}
 
